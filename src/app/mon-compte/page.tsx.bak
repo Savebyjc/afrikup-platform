@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+
+type Profile = {
+  full_name: string | null;
+  phone: string | null;
+  role: string;
+  country: string;
+  currency: string;
+};
+
+export default function MonCompte() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    async function loadAccount() {
+      const { data: { user }, error } = await supabase.auth.getUser();
+
+      if (error || !user) {
+        router.replace("/connexion");
+        return;
+      }
+
+      setEmail(user.email ?? "");
+
+      const { data, error: profileError } = await supabase
+        .from("profiles")
+        .select("full_name, phone, role, country, currency")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError) {
+        console.error("Erreur de chargement du profil :", profileError.message);
+      } else {
+        setProfile(data);
+      }
+
+      setLoading(false);
+    }
+
+    loadAccount();
+  }, [router]);
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        console.error("Erreur de déconnexion :", error.message);
+      }
+    } catch (err) {
+      console.error("Erreur de déconnexion :", err);
+    } finally {
+      router.replace("/connexion");
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F5F7FA]">
+        <p className="text-[#101D35]">Chargement de votre espace...</p>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#F5F7FA]">
+      <header className="bg-[#101D35] px-6 py-5 text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
+          <Link href="/" className="text-2xl font-black">
+            AFRIK<span className="text-yellow-400">'UP</span>
+          </Link>
+
+          <button
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="rounded-lg border border-white/30 px-4 py-2 text-sm hover:bg-white/10"
+          >
+            {loggingOut ? "Déconnexion..." : "Déconnexion"}
+          </button>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="mb-8">
+          <p className="text-sm text-gray-500">Mon espace personnel</p>
+          <h1 className="mt-2 text-3xl font-bold text-[#101D35]">
+            Bonjour {profile?.full_name || "Bienvenue"} !
+          </h1>
+          <p className="mt-2 text-gray-600">
+            Bienvenue dans votre espace acheteur AFRIK'UP.
+          </p>
+        </div>
+
+        <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="font-bold text-[#101D35]">Mes informations</h2>
+            <p className="mt-4 text-sm text-gray-600">Nom : {profile?.full_name || "Non renseigné"}</p>
+            <p className="mt-2 text-sm text-gray-600">E-mail : {email}</p>
+            <p className="mt-2 text-sm text-gray-600">Téléphone : {profile?.phone || "Non renseigné"}</p>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="font-bold text-[#101D35]">Mon profil</h2>
+            <p className="mt-4 text-sm text-gray-600">Statut : Acheteur</p>
+            <p className="mt-2 text-sm text-gray-600">Pays : {profile?.country || "CM"}</p>
+            <p className="mt-2 text-sm text-gray-600">Devise : {profile?.currency || "XAF"}</p>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="font-bold text-[#101D35]">Mes commandes</h2>
+            <p className="mt-4 text-sm text-gray-600">
+              Retrouvez ici vos achats sur AFRIK'UP.
+            </p>
+            <p className="mt-3 text-xs text-gray-400">
+              Fonctionnalité en cours de développement.
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="font-bold text-[#101D35]">Mes produits numériques</h2>
+            <p className="mt-4 text-sm text-gray-600">
+              Accédez à vos livres numériques et autres achats dématérialisés.
+            </p>
+            <p className="mt-3 text-xs text-gray-400">
+              Fonctionnalité en cours de développement.
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="font-bold text-[#101D35]">Mes paramètres</h2>
+            <p className="mt-4 text-sm text-gray-600">
+              La gestion de vos informations personnelles sera disponible prochainement.
+            </p>
+          </div>
+        </section>
+
+        <div className="mt-8">
+          <Link href="/" className="font-semibold text-[#101D35] hover:text-yellow-600">
+            ← Retour à la marketplace
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

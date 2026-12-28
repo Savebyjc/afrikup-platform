@@ -1,0 +1,55 @@
+"use client";
+
+import { useState } from "react";
+
+const categories = [
+  { icon: "📱", name: "Électronique" },
+  { icon: "👗", name: "Mode & Beauté" },
+  { icon: "🏠", name: "Maison" },
+  { icon: "📚", name: "Livres numériques" },
+  { icon: "💻", name: "Formations" },
+  { icon: "🛠️", name: "Services" },
+  { icon: "🌾", name: "Agriculture" },
+  { icon: "🚗", name: "Automobile" },
+];
+
+const products = [
+  {
+    name: "Smartphone Android",
+    category: "Électronique",
+    price: "85 000",
+    location: "Douala",
+    icon: "📱",
+    tag: "Populaire",
+  },
+  {
+    name: "La Bible des mécanismes de l'argent",
+    category: "Livre numérique",
+    price: "5 000",
+    location: "Numérique",
+    icon: "📘",
+    tag: "Digital",
+  },
+  {
+    name: "Formation en marketing digital",
+    category: "Formation",
+    price: "15 000",
+    location: "Numérique",
+    icon: "🎓",
+    tag: "Formation",
+  },
+  {
+    name: "Ordinateur portable",
+    category: "Informatique",
+    price: "180 000",
+    location: "Yaoundé",
+    icon: "💻",
+    tag: "Offre",
+  },
+];
+
+export default function Home() {
+  const [search, setSearch] = useState("");
+
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(search.toLowerCase())
